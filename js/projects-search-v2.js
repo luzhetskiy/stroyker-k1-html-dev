@@ -41,28 +41,62 @@
         });
     }
 
+    function buildSearchUrl(href, query) {
+        var url = new URL(href);
+        url.username = '';
+        url.password = '';
+        url.searchParams.delete('page');
+        if (query.trim()) url.searchParams.set('q', query.trim());
+        else url.searchParams.delete('q');
+        return url;
+    }
+
     function init() {
         var input = document.getElementById('projects-search-input');
         var container = document.querySelector('[data-projects-search-root]');
-        var empty = document.querySelector('[data-projects-empty]');
         if (!input || !container) return;
 
-        var cards = Array.prototype.slice.call(container.querySelectorAll('.project-card'));
+        var timer;
+        var controller;
+        var requestNumber = 0;
         function filter() {
-            var visible = 0;
-            cards.forEach(function (card) {
-                var matched = matchesProject(
-                    card.getAttribute('data-project-title'),
-                    card.getAttribute('data-project-category'),
-                    input.value
-                );
-                card.hidden = !matched;
-                if (matched) visible += 1;
+            clearTimeout(timer);
+            if (controller) controller.abort();
+            controller = new AbortController();
+            var current = ++requestNumber;
+            var url = buildSearchUrl(window.location.href, input.value);
+            fetch(url.href, { credentials: 'same-origin', signal: controller.signal,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).then(function (response) {
+                if (!response.ok) throw new Error('Project search failed');
+                return response.text();
+            }).then(function (html) {
+                if (current !== requestNumber) return;
+                var parsed = new DOMParser().parseFromString(html, 'text/html');
+                var result = parsed.querySelector('[data-projects-results]');
+                var destination = document.querySelector('[data-projects-results]');
+                if (!result || !destination) throw new Error('Project search markup missing');
+                destination.innerHTML = result.innerHTML;
+                var noCards = !destination.querySelector('.project-card');
+                var message = destination.querySelector('[data-projects-empty]');
+                if (message) message.hidden = !noCards;
+                window.history.replaceState(null, '', url.pathname + url.search);
+                document.querySelectorAll('.catalog-item__link, .pagination a').forEach(function (link) {
+                    if (!link.href || !link.href.startsWith(window.location.origin)) return;
+                    var target = new URL(link.href);
+                    if (input.value.trim()) target.searchParams.set('q', input.value.trim());
+                    else target.searchParams.delete('q');
+                    link.href = target.href;
+                });
+            }).catch(function (error) {
+                if (error.name !== 'AbortError' && current === requestNumber) window.location.assign(url.href);
             });
-            if (empty) empty.hidden = visible !== 0;
         }
 
-        input.addEventListener('input', filter);
+        input.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(filter, 350);
+        });
         input.addEventListener('keydown', function (event) {
             if (event.key === 'Enter') {
                 event.preventDefault();
@@ -84,6 +118,7 @@
     return {
         normalizeSearchText: normalizeSearchText,
         tokenizeSearchQuery: tokenizeSearchQuery,
-        matchesProject: matchesProject
+        matchesProject: matchesProject,
+        buildSearchUrl: buildSearchUrl
     };
 });

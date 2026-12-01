@@ -35,3 +35,10 @@ test('matches numeric area tokens exactly', () => {
     assert.equal(search.matchesProject('Дом 150м²', '', '15 квм'), false);
     assert.equal(search.matchesProject('Дом 150м²', '', '150 квм'), true);
 });
+test('server search preserves filters but resets pagination', function () {
+    var url = search.buildSearchUrl('https://example.test/addresses/projects/?city=msk&category=brick&page=4', '  80 м2  ');
+    assert.equal(url.searchParams.get('q'), '80 м2');
+    assert.equal(url.searchParams.get('city'), 'msk');
+    assert.equal(url.searchParams.get('category'), 'brick');
+    assert.equal(url.searchParams.has('page'), false);
+});

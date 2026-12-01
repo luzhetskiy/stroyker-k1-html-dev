@@ -406,7 +406,9 @@
 
     function init() {
         placeCountersAfterImages();
+        var consentGeneration = 0;
         function refreshConsent(event) {
+            var generation = ++consentGeneration;
             if (event && event.detail) {
                 var accepted = event.detail.value === 'true';
                 document.cookie = consentCookieName + '=' + (accepted ? consentCookieValue : '')
@@ -416,8 +418,16 @@
             trackingAllowed = event && event.detail
                 ? getCookie(consentCookieName) === consentCookieValue
                 : initConsent();
-            if (trackingAllowed) {
-                document.querySelectorAll('[data-visitstats-track-view]').forEach(initViewTracker);
+            if (trackingAllowed && document.body.getAttribute('data-visitstats-consent-required') === 'true') {
+                trackingAllowed = false;
+                post('/visitstats/consent/', {}).then(function () {
+                    if (generation !== consentGeneration || !initConsent()) return;
+                    trackingAllowed = true;
+                    document.querySelectorAll('[data-visitstats-track-view]').forEach(initViewTracker);
+                    document.dispatchEvent(new Event('visibilitychange'));
+                }).catch(function (error) {
+                    console.error('Не удалось зарегистрировать визит после согласия:', error);
+                });
             }
             document.dispatchEvent(new Event('visibilitychange'));
         }
