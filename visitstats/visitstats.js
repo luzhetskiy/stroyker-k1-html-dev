@@ -407,8 +407,12 @@
     function init() {
         placeCountersAfterImages();
         var consentGeneration = 0;
+        // An accepted cookie on the initial GET was already handled by middleware.
+        // localStorage-only acceptance still needs its first server registration.
+        var consentRegistered = getCookie(consentCookieName) === consentCookieValue;
+        var consentPending = false;
         function refreshConsent(event) {
-            var generation = ++consentGeneration;
+            if (event && event.type === 'storage' && event.key && event.key !== 'cookieModalShown') return;
             if (event && event.detail) {
                 var accepted = event.detail.value === 'true';
                 document.cookie = consentCookieName + '=' + (accepted ? consentCookieValue : '')
@@ -418,16 +422,28 @@
             trackingAllowed = event && event.detail
                 ? getCookie(consentCookieName) === consentCookieValue
                 : initConsent();
-            if (trackingAllowed && document.body.getAttribute('data-visitstats-consent-required') === 'true') {
+            if (!trackingAllowed) {
+                consentGeneration += 1;
+                consentRegistered = false;
+                consentPending = false;
+            } else if (document.body.getAttribute('data-visitstats-consent-required') === 'true' && !consentRegistered) {
                 trackingAllowed = false;
+                if (consentPending) return;
+                consentPending = true;
+                var generation = ++consentGeneration;
                 post('/visitstats/consent/', {}).then(function () {
                     if (generation !== consentGeneration || !initConsent()) return;
+                    consentPending = false;
+                    consentRegistered = true;
                     trackingAllowed = true;
                     document.querySelectorAll('[data-visitstats-track-view]').forEach(initViewTracker);
                     document.dispatchEvent(new Event('visibilitychange'));
                 }).catch(function (error) {
+                    if (generation === consentGeneration) consentPending = false;
                     console.error('Не удалось зарегистрировать визит после согласия:', error);
                 });
+            } else if (trackingAllowed) {
+                document.querySelectorAll('[data-visitstats-track-view]').forEach(initViewTracker);
             }
             document.dispatchEvent(new Event('visibilitychange'));
         }
