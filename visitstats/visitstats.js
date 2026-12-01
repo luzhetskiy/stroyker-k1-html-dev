@@ -3,7 +3,7 @@
 
     var consentCookieName = 'stroyker_cookie_consent';
     var consentCookieValue = 'accepted';
-    var trackingAllowed = true;
+    var trackingAllowed = false;
 
     function getCookie(name) {
         var prefix = name + '=';
@@ -25,29 +25,16 @@
     }
 
     function initConsent() {
-        var required = document.body.getAttribute('data-visitstats-consent-required') === 'true';
-        if (!required || getCookie(consentCookieName) === consentCookieValue) return true;
-
-        var modal = document.getElementById('cookie-modal');
-        if (!modal) return false;
-        modal.style.removeProperty('display');
-        var button = modal.querySelector(
-            '[data-cookie-consent-accept], [data-cookie-action="accept"]'
-        );
-        if (!button) {
-            button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = 'Ок';
-            modal.querySelector('.cookie-modal__content').appendChild(button);
-        }
-        button.setAttribute('data-cookie-consent-accept', '');
-        button.addEventListener('click', function () {
-            var secure = window.location.protocol === 'https:' ? '; Secure' : '';
+        var stored = null;
+        try { stored = localStorage.getItem('cookieModalShown'); } catch (error) { /* Cookie still works. */ }
+        if (stored === 'true') {
             document.cookie = consentCookieName + '=' + consentCookieValue
-                + '; Path=/; Max-Age=31536000; SameSite=Lax' + secure;
-            window.location.reload();
-        });
-        return false;
+                + '; Path=/; Max-Age=31536000; SameSite=Lax'
+                + (window.location.protocol === 'https:' ? '; Secure' : '');
+        } else if (stored === 'false') {
+            document.cookie = consentCookieName + '=; Path=/; Max-Age=0; SameSite=Lax';
+        }
+        return getCookie(consentCookieName) === consentCookieValue;
     }
 
     function compactCount(value) {
@@ -90,6 +77,8 @@
     }
 
     function initViewTracker(scope) {
+        if (scope.hasAttribute('data-visitstats-tracker-started')) return;
+        scope.setAttribute('data-visitstats-tracker-started', '');
         var remaining = 3000;
         var startedAt = null;
         var timeout = null;
@@ -108,6 +97,7 @@
 
         function send() {
             if (sent) return;
+            if (!trackingAllowed) { pause(); return; }
             pause();
             sent = true;
             attempts += 1;
@@ -127,7 +117,8 @@
         }
 
         function resume() {
-            if (sent || document.visibilityState !== 'visible') return;
+            if (!trackingAllowed || sent || document.visibilityState !== 'visible') return;
+            if (startedAt !== null) return;
             if (remaining <= 0) return send();
             startedAt = performance.now();
             timeout = setTimeout(send, remaining);
@@ -246,13 +237,11 @@
         dialog.className = 'visitstats-share-dialog';
         dialog.setAttribute('aria-label', 'Поделиться');
         dialog.setAttribute('data-visitstats-share-enabled', '');
-        var socialIcons = {
-            telegram: '/media/uploads/svg/icon-tg-border.svg',
-            max: '/media/uploads/svg/icon-max-border.svg',
-            email: '/media/uploads/svg/icon-mail-border.svg',
-            odnoklassniki: '/media/uploads/svg/icon-ok.svg',
-            vk: '/media/uploads/svg/icon-vk.svg'
-        };
+        var scriptUrl = document.querySelector('script[src*="visitstats/visitstats.js"]').src;
+        var socialIcons = {};
+        ['telegram', 'max', 'email', 'odnoklassniki', 'vk'].forEach(function (name) {
+            socialIcons[name] = new URL('images/social-' + name + '.svg', scriptUrl).href;
+        });
         dialog.innerHTML = '<div class="visitstats-share-dialog__links">'
             + [['telegram', 'Telegram'], ['max', 'Max'], ['email', 'Почта'],
                 ['odnoklassniki', 'Одноклассники'], ['vk', 'ВКонтакте']].map(function (item) {
@@ -417,9 +406,24 @@
 
     function init() {
         placeCountersAfterImages();
-        initConsent();
-        trackingAllowed = true;
-        document.querySelectorAll('[data-visitstats-track-view]').forEach(initViewTracker);
+        function refreshConsent(event) {
+            if (event && event.detail) {
+                var accepted = event.detail.value === 'true';
+                document.cookie = consentCookieName + '=' + (accepted ? consentCookieValue : '')
+                    + '; Path=/; Max-Age=' + (accepted ? '31536000' : '0') + '; SameSite=Lax'
+                    + (window.location.protocol === 'https:' ? '; Secure' : '');
+            }
+            trackingAllowed = event && event.detail
+                ? getCookie(consentCookieName) === consentCookieValue
+                : initConsent();
+            if (trackingAllowed) {
+                document.querySelectorAll('[data-visitstats-track-view]').forEach(initViewTracker);
+            }
+            document.dispatchEvent(new Event('visibilitychange'));
+        }
+        refreshConsent();
+        document.addEventListener('cookieConsentChanged', refreshConsent);
+        window.addEventListener('storage', refreshConsent);
         initLikes();
         initShares();
     }
