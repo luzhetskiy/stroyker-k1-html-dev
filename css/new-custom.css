@@ -517,17 +517,6 @@
     }
 }
 
-@media (min-width: 768px) {
-    .article-inner__content:not(.article-inner__content--wide) {
-        width: 100%;
-        padding: 40px 0;
-    }
-
-    .article-inner__content:not(.article-inner__content--wide) + .article-inner__side {
-        display: none;
-    }
-}
-
 @media (max-width: 767px) {
     .articles-block .item {
         display: block;
@@ -592,65 +581,9 @@
 .product-item--wide .product-item__image {
   top: auto !important;
 }
-.article-inner {
+/* Only v2 details contain a blog-container; leave legacy/staticpage layout alone. */
+.article-inner:has(> .article-inner__content > .text-page > .blog-container) {
     align-items: flex-start;
-}
-
-@media (min-width: 768px) {
-    .article-inner__content {
-        box-sizing: border-box;
-        flex: 1 1 auto;
-        min-width: 0;
-        width: auto;
-    }
-
-    .article-inner__side {
-        flex: 0 0 225px;
-        margin-left: 30px;
-        width: 225px;
-    }
-}
-
-@media (min-width: 768px) {
-    .article-inner {
-        display: flex !important;
-        align-items: flex-start;
-        justify-content: space-between;
-    }
-
-    .article-inner__content:not(.article-inner__content--wide) {
-        box-sizing: border-box;
-        flex: 1 1 auto;
-        min-width: 0;
-        width: auto !important;
-        padding: 40px 200px 40px 100px;
-    }
-
-    .article-inner__content:not(.article-inner__content--wide) + .article-inner__side {
-        display: block !important;
-        flex: 0 0 225px;
-        margin-left: 30px;
-        width: 225px !important;
-    }
-}
-
-@media (min-width: 768px) {
-    .article-inner .blog-content {
-        flex: 1 1 auto;
-        min-width: 0;
-    }
-
-    .article-inner .blog-aside {
-        flex: 0 0 220px;
-        width: 220px;
-        margin-left: auto;
-    }
-}
-
-/* Blog pages already contain their own sidebar inside the text-page. */
-.article-inner:has(> .article-inner__content > .text-page > .blog-container)
-    > .article-inner__side:not(:has(ul > *, a, img, form, .product-item)) {
-    display: none !important;
 }
 
 @media (min-width: 768px) {
@@ -659,6 +592,20 @@
         min-width: 0;
         flex: 1 1 0;
         width: auto !important;
+    }
+}
+
+/* Match the row breakpoint of blog-container in main.css. */
+@media (min-width: 767px) {
+    .blog-container > .blog-content {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .blog-container > .blog-aside {
+        flex: 0 0 220px;
+        width: 220px;
+        margin-left: auto;
     }
 }
 
