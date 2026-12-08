@@ -553,7 +553,12 @@
     flex-direction: column;
     gap: 5px;
     margin-top: 20px;
-    color: #fff;
+}
+
+.footer-first-column > .footer-contact.footer-visitstats {
+    margin-bottom: 0;
+    order: 0;
+    font: inherit;
 }
 
 .footer-visitstats a {
@@ -563,7 +568,7 @@
 }
 
 .footer-first-column .footer-visitstats > span {
-    color: #fff !important;
+    color: inherit !important;
     white-space: nowrap;
 }
 
