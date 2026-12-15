@@ -1116,7 +1116,7 @@ $(document).ready(() => {
 
   // menu open
   document.addEventListener("click", function (e) {
-    if (e.target.matches(".menu-btn")) {
+    if (e.target.closest(".menu-btn")) {
       menuBtn.classList.toggle("toggled");
       menuBox.classList.toggle("show");
       if (catalogBtn) {
