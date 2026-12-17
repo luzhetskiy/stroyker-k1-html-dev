@@ -1,0 +1,179 @@
+/*
+ * pechisamara.ru only. Load after the site's custom-styles.css.
+ * Replaces the old custom price-label CSS and product-page fetch script.
+ */
+:root {
+    --new-tag-bg-color: #ff2800;
+    --new-tag-font-color: #fff;
+    --sale-tag-bg-color: #ff2800;
+    --sale-tag-font-color: #fff;
+    --color-label-sale: #ff2800;
+}
+
+.product-card .product-item__flag,
+.product-card .product-item__img-text,
+.product-card-v2 .product-card-v2__label,
+.product-card-v2 .product-card-v2__price-type,
+.product-card-v2 .custom-price-type-badge {
+    position: static;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: 25px;
+    padding: 5px 20px;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    color: #fff !important;
+    opacity: 1;
+    font-family: Montserrat, sans-serif !important;
+    font-size: 12px;
+    font-weight: 500;
+    font-style: normal;
+    line-height: 15px;
+    text-align: center;
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+}
+
+.product-card .product-item__img-text,
+.product-card-v2 .product-card-v2__price-type,
+.product-card-v2 .custom-price-type-badge,
+.product-item__flag--new,
+.product-item__flag--sale,
+.product-item__flag--offer,
+.card-label_style-new,
+.card-label_style-sale,
+.card-label_style-offer {
+    background: #ff2800 !important;
+    color: #fff !important;
+}
+
+/* The product page already contains these labels in its initial HTML. */
+.product-card__slideshow #sync1 .item:has(.product-item__flag, .product-item__img-text) {
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card__slideshow #sync1 .product-item__flag-content {
+    position: static;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    order: 0;
+    display: flex;
+    flex-flow: row wrap;
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+}
+
+.product-card .product-item__img-text {
+    order: 1;
+}
+
+.product-card__slideshow #sync1 .item:has(.product-item__flag, .product-item__img-text) > img {
+    order: 2;
+    flex: 1 1 0;
+    width: 100%;
+    height: 0;
+    min-height: 0;
+    object-fit: contain;
+}
+
+/* All cards reserve the same two 25px rows, even without any labels. */
+.product-card-v2 .product-card-v2__image,
+.product-card-v2 .product-card-v2__image:has(.product-card-v2__label, > .custom-price-type-badge) {
+    --catalog-labels-height: 50px;
+    position: relative;
+    display: block;
+}
+
+.product-card-v2 .product-card-v2__image > .image,
+.product-card-v2 .product-card-v2__image > .product-card-slideshow,
+.product-card-v2 .product-card-v2__image:has(.product-card-v2__label, > .custom-price-type-badge) > .image,
+.product-card-v2 .product-card-v2__image:has(.product-card-v2__label, > .custom-price-type-badge) > .product-card-slideshow {
+    position: absolute;
+    top: var(--catalog-labels-height);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100% - var(--catalog-labels-height));
+    min-height: 0;
+}
+
+.product-card-v2 .product-card-v2__image > .product-card-v2__labels {
+    position: absolute;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    width: 100%;
+    height: 25px;
+    max-height: 25px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.product-card-v2 .product-card-v2__labels::-webkit-scrollbar {
+    display: none;
+}
+
+.product-card-v2 .product-card-v2__image > .product-card-v2__price-type,
+.product-card-v2 .product-card-v2__image > .custom-price-type-badge {
+    position: absolute;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 0;
+}
+
+.product-card-v2 .product-card-v2__image:has(.product-card-v2__label) > .product-card-v2__price-type,
+.product-card-v2 .product-card-v2__image:has(.product-card-v2__label) > .custom-price-type-badge {
+    top: 25px;
+}
+
+.product-card-v2 .product-card-v2__label,
+.product-card-v2 .product-card-v2__price-type,
+.product-card-v2 .custom-price-type-badge {
+    display: block;
+    height: 25px;
+    max-height: 25px;
+    padding: 0 20px;
+    line-height: 25px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.product-card-v2 .product-card-v2__image > .product-card-v2__rating {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    margin-top: 0;
+}
+
+.product-card .product-item__img-text:empty,
+.product-card__slideshow #sync1 .product-item__flag-content:not(:has(.product-item__flag)),
+.product-card-v2 .product-card-v2__labels:not(:has(.product-card-v2__label)) {
+    display: none;
+}

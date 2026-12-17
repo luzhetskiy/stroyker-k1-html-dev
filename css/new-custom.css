@@ -634,3 +634,27 @@
     color: var(--main-elements-color, var(--accent-color-400, #1c52ac));
     text-decoration: underline;
 }
+
+/* Price types are part of the server-rendered V2 teaser, not an AJAX overlay. */
+.product-card-v2__price-type {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    display: block;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 0 8px;
+    background-color: var(--offer-tag-bg-color, #626262);
+    color: var(--offer-tag-font-color, var(--white-color, #fff));
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 25px;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+}
+
+.product-card-v2_hover .product-card-v2__price-type {
+    top: auto;
+    bottom: 0;
+}
